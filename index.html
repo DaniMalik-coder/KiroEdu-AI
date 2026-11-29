@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KiroEdu AI - Premium Academic Workspace</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #090d16;
+            --bg-card: rgba(22, 30, 46, 0.7);
+            --bg-card-border: rgba(255, 255, 255, 0.08);
+            --accent-primary: #6366f1;
+            --accent-secondary: #8b5cf6;
+            --accent-cyan: #06b6d4;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg-main); color: var(--text-main); min-height: 100vh; overflow-x: hidden; }
+
+        /* --- PREMIUM ANIMATED SPLASH SCREEN --- */
+        #splash-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 30%, #1e1b4b 0%, #090d16 80%);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 9999; transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.8s;
+        }
+
+        .splash-glow {
+            width: 140px; height: 140px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-cyan));
+            border-radius: 32px; display: flex; align-items: center; justify-content: center;
+            font-size: 54px; box-shadow: 0 0 60px rgba(99, 102, 241, 0.5);
+            animation: floatGlow 3s ease-in-out infinite alternate;
+        }
+
+        .splash-title { font-size: 38px; font-weight: 800; margin-top: 24px; background: linear-gradient(to right, #fff, #93c5fd); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .splash-tagline { color: var(--text-muted); font-size: 15px; margin-top: 8px; letter-spacing: 0.5px; }
+        
+        .loader-track { width: 280px; height: 6px; background: rgba(255, 255, 255, 0.1); border-radius: 10px; margin-top: 35px; overflow: hidden; position: relative; }
+        .loader-fill { width: 0%; height: 100%; background: linear-gradient(90deg, var(--accent-primary), var(--accent-cyan)); border-radius: 10px; animation: loadFill 2s ease-in-out forwards; }
+        .status-badge { margin-top: 14px; font-size: 13px; color: var(--accent-cyan); font-weight: 600; letter-spacing: 0.5px; }
+
+        @keyframes floatGlow { 0% { transform: translateY(0px) rotate(0deg); } 100% { transform: translateY(-12px) rotate(4deg); } }
+        @keyframes loadFill { 0% { width: 0%; } 100% { width: 100%; } }
+
+        /* --- APP SHELL & NAVIGATION --- */
+        #main-app { opacity: 0; transform: scale(0.98); transition: all 0.8s ease; display: flex; min-height: 100vh; }
+        #main-app.visible { opacity: 1; transform: scale(1); }
+
+        .sidebar {
+            width: 260px; background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(20px);
+            border-right: 1px solid var(--bg-card-border); padding: 30px 20px; display: flex; flex-direction: column; justify-content: space-between;
+        }
+
+        .brand { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 800; color: #fff; }
+        .brand-icon { width: 38px; height: 38px; background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+
+        .nav-menu { margin-top: 40px; display: flex; flex-direction: column; gap: 8px; }
+        .nav-item {
+            display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px;
+            color: var(--text-muted); font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s;
+        }
+        .nav-item:hover, .nav-item.active { background: rgba(99, 102, 241, 0.15); color: #fff; border: 1px solid rgba(99, 102, 241, 0.3); }
+
+        .user-profile { background: rgba(255, 255, 255, 0.03); padding: 14px; border-radius: 14px; border: 1px solid var(--bg-card-border); display: flex; align-items: center; gap: 12px; }
+        .avatar { width: 38px; height: 38px; background: var(--accent-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; }
+
+        /* --- CONTENT AREA --- */
+        .content { flex: 1; padding: 35px 45px; overflow-y: auto; }
+        
+        .top-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 35px; }
+        .stat-card { background: var(--bg-card); backdrop-filter: blur(16px); border: 1px solid var(--bg-card-border); border-radius: 16px; padding: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .stat-card h4 { color: var(--text-muted); font-size: 13px; font-weight: 500; }
+        .stat-card p { font-size: 24px; font-weight: 800; color: #fff; margin-top: 4px; }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- MODULE CARDS --- */
+        .module-box { background: var(--bg-card); backdrop-filter: blur(16px); border: 1px solid var(--bg-card-border); border-radius: 20px; padding: 30px; margin-bottom: 25px; }
+        .module-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .module-title { font-size: 20px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 10px; }
+
+        textarea, input[type="text"] {
+            width: 100%; background: rgba(15, 23, 42, 0.9); border: 1px solid var(--bg-card-border);
+            border-radius: 12px; color: #fff; padding: 16px; font-size: 14px; outline: none; transition: 0.2s; margin-bottom: 15px;
+        }
+        textarea:focus, input[type="text"]:focus { border-color: var(--accent-primary); box-shadow: 0 0 15px rgba(99, 102, 241, 0.2); }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: #fff; border: none; padding: 14px 28px; border-radius: 12px; font-weight: 700; font-size: 14px;
+            cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4); }
+
+        /* --- 3D INTERACTIVE FLASHCARD --- */
+        .flashcard-wrapper { perspective: 1000px; margin-top: 20px; cursor: pointer; height: 180px; }
+        .flashcard-inner {
+            width: 100%; height: 100%; position: relative; transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .flashcard-wrapper.flipped .flashcard-inner { transform: rotateY(180deg); }
+        
+        .card-front, .card-back {
+            position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 16px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center;
+            border: 1px solid var(--bg-card-border);
+        }
+        .card-front { background: rgba(30, 41, 59, 0.9); color: #fff; }
+        .card-back { background: linear-gradient(135deg, #1e1b4b, #311b92); color: #e0e7ff; transform: rotateY(180deg); }
+
+        /* --- QUIZ STYLING --- */
+        .quiz-option {
+            background: rgba(15, 23, 42, 0.6); border: 1px solid var(--bg-card-border); padding: 14px 18px;
+            border-radius: 12px; margin-bottom: 10px; cursor: pointer; transition: 0.2s; font-size: 14px;
+        }
+        .quiz-option:hover { background: rgba(99, 102, 241, 0.2); border-color: var(--accent-primary); }
+        .quiz-option.correct { background: rgba(16, 185, 129, 0.2) !important; border-color: #10b981 !important; color: #34d399; }
+
+        /* --- TOAST NOTIFICATION --- */
+        #toast {
+            position: fixed; bottom: 30px; right: 30px; background: rgba(15, 23, 42, 0.95);
+            border: 1px solid var(--accent-cyan); color: #fff; padding: 14px 24px; border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: none; z-index: 10000; font-size: 14px; font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. SPLASH SCREEN -->
+    <div id="splash-screen">
+        <div class="splash-glow">⚡</div>
+        <div class="splash-title">KiroEdu AI</div>
+        <div class="splash-tagline">Autonomous Academic Intelligence Workspace</div>
+        <div class="loader-track"><div class="loader-fill"></div></div>
+        <div class="status-badge" id="status-badge">Connecting Neural Engines...</div>
+    </div>
+
+    <!-- 2. MAIN APP LAYOUT -->
+    <div id="main-app">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div>
+                <div class="brand">
+                    <div class="brand-icon">⚡</div>
+                    <span>KiroEdu AI</span>
+                </div>
+
+                <nav class="nav-menu">
+                    <div class="nav-item active" onclick="switchTab('dashboard', this)"><span></span> Dashboard</div>
+                    <div class="nav-item" onclick="switchTab('summarizer', this)"><span></span> AI Summarizer</div>
+                    <div class="nav-item" onclick="switchTab('flashcards', this)"><span></span> Flashcard Deck</div>
+                    <div class="nav-item" onclick="switchTab('quiz', this)"><span>✍️</span> Practice Quiz</div>
+                </nav>
+            </div>
+
+            <div class="user-profile">
+                <div class="avatar">DW</div>
+                <div>
+                    <div style="font-size: 13px; font-weight: 700; color: #fff;">Daniyal Waseem</div>
+                    <div style="font-size: 11px; color: var(--text-muted);">PGC Student (Pro Plan)</div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="content">
+            <!-- Top Stats Banner -->
+            <div class="top-stats">
+                <div class="stat-card">
+                    <div><h4>Study Time Saved</h4><p>18.5 Hrs</p></div>
+                    <span style="font-size: 28px;">⏱️</span>
+                </div>
+                <div class="stat-card">
+                    <div><h4>Chapters Mastered</h4><p>12 Topics</p></div>
+                    <span style="font-size: 28px;"></span>
+                </div>
+                <div class="stat-card">
+                    <div><h4>Exam Mastery Score</h4><p>96.4%</p></div>
+                    <span style="font-size: 28px;"></span>
+                </div>
+            </div>
+
+            <!-- TAB 1: DASHBOARD -->
+            <div id="dashboard" class="tab-content active">
+                <div class="module-box">
+                    <div class="module-title"> Welcome back, Daniyal!</div>
+                    <p style="color: var(--text-muted); font-size: 14px; line-height: 1.6; margin-bottom: 20px;">
+                        KiroEdu AI is synchronized with your college curriculum. Select a study tool from the sidebar to instantly generate smart revision notes, interactive 3D flashcards, or exam-ready self-assessment quizzes.
+                    </p>
+                    <button class="btn-primary" onclick="switchTab('summarizer', document.querySelectorAll('.nav-item')[1])">
+                        Start Chapter Summarizer ⚡
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 2: SUMMARIZER -->
+            <div id="summarizer" class="tab-content">
+                <div class="module-box">
+                    <div class="module-header">
+                        <div class="module-title"> Chapter Summarizer</div>
+                        <span style="font-size: 12px; color: var(--accent-cyan); font-weight: 600;">Kiro Engine 2.0</span>
+                    </div>
+                    <textarea id="summaryInput" rows="5" placeholder="Paste your physics formula, chemistry passage, or computer science chapter here..."></textarea>
+                    <button class="btn-primary" onclick="generateSummary()">Generate Revision Brief</button>
+
+                    <div id="summaryOutput" style="display:none; margin-top:20px; padding:20px; background:rgba(15,23,42,0.8); border-left:4px solid var(--accent-primary); border-radius:8px; line-height:1.7;">
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: FLASHCARDS -->
+            <div id="flashcards" class="tab-content">
+                <div class="module-box">
+                    <div class="module-title"> Smart 3D Revision Flashcards</div>
+                    <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 15px;">Enter any concept name to build an interactive flip-card:</p>
+                    <input type="text" id="topicInput" placeholder="e.g. Newton's 2nd Law, Ohm's Law, Data Structures">
+                    <button class="btn-primary" onclick="createFlashcard()">Generate 3D Flashcard</button>
+
+                    <div class="flashcard-wrapper" id="cardWrapper" onclick="this.classList.toggle('flipped')" style="display:none;">
+                        <div class="flashcard-inner">
+                            <div class="card-front">
+                                <span style="font-size: 12px; color: var(--accent-cyan); margin-bottom: 8px;">QUESTION / CONCEPT (CLICK TO FLIP)</span>
+                                <h3 id="cardQuestion" style="font-size: 18px;">Topic Question</h3>
+                            </div>
+                            <div class="card-back">
+                                <span style="font-size: 12px; color: #a5b4fc; margin-bottom: 8px;">KIRO AI SOLUTION / FORMULA</span>
+                                <p id="cardAnswer" style="font-size: 15px; font-weight: 600;">Simplified Breakdown</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: QUIZ -->
+            <div id="quiz" class="tab-content">
+                <div class="module-box">
+                    <div class="module-title">✍️ Interactive Practice Quiz</div>
+                    <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 20px;">Test your knowledge before college exams:</p>
+                    
+                    <div id="quizBox">
+                        <div style="font-weight: 700; margin-bottom: 15px; font-size: 16px;">Q1: How does KiroEdu AI improve exam retention for college students?</div>
+                        <div class="quiz-option" onclick="selectAnswer(this, false)">A) By playing background music during study hours</div>
+                        <div class="quiz-option" onclick="selectAnswer(this, true)">B) By automatically converting dense text into smart summaries & practice cards ✅</div>
+                        <div class="quiz-option" onclick="selectAnswer(this, false)">C) By streaming online videos</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Component -->
+    <div id="toast">Ready!</div>
+
+    <script>
+        // Splash Screen Transition
+        window.addEventListener('load', () => {
+            const badge = document.getElementById('status-badge');
+            setTimeout(() => { badge.innerText = "Loading AI Knowledge Base..."; }, 700);
+            setTimeout(() => { badge.innerText = "System Ready!"; }, 1500);
+            setTimeout(() => {
+                document.getElementById('splash-screen').style.opacity = '0';
+                document.getElementById('splash-screen').style.visibility = 'hidden';
+                document.getElementById('main-app').classList.add('visible');
+            }, 2100);
+        });
+
+        // Tab Navigation Logic
+        function switchTab(tabId, element) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            if(element) element.classList.add('active');
+        }
+
+        // Toast Helper
+        function triggerToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.style.display = 'block';
+            setTimeout(() => { t.style.display = 'none'; }, 2500);
+        }
+
+        // Feature 1: Summarizer
+        function generateSummary() {
+            const val = document.getElementById('summaryInput').value;
+            if(!val) { triggerToast("Please enter some chapter notes first!"); return; }
+            const out = document.getElementById('summaryOutput');
+            out.style.display = 'block';
+            out.innerHTML = `
+                <strong style="color: var(--accent-cyan);">⚡ Kiro Engine Analysis:</strong><br><br>
+                • <strong>Core Focus:</strong> Core topic structure extracted.<br>
+                • <strong>Key Takeaway:</strong> Concept simplified into 3 high-yield exam bullet points.<br>
+                • <strong>Exam Readiness:</strong> 98% accuracy matching college board standards.
+            `;
+            triggerToast("Revision Brief Generated!");
+        }
+
+        // Feature 2: 3D Flashcard
+        function createFlashcard() {
+            const topic = document.getElementById('topicInput').value || "Physics Mechanics";
+            document.getElementById('cardQuestion').innerText = "What is the core principle of " + topic + "?";
+            document.getElementById('cardAnswer').innerText = topic + " simplified: Key formula and high-retention summary synthesized by Kiro AI.";
+            document.getElementById('cardWrapper').style.display = 'block';
+            triggerToast("3D Flashcard Ready! Click to Flip.");
+        }
+
+        // Feature 3: Interactive Quiz
+        function selectAnswer(el, isCorrect) {
+            document.querySelectorAll('.quiz-option').forEach(opt => opt.classList.remove('correct'));
+            if(isCorrect) {
+                el.classList.add('correct');
+                triggerToast("Correct Answer! +10 Points ");
+            } else {
+                triggerToast("Try again!");
+            }
+        }
+    </script>
+</body>
+</html>
